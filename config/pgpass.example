@@ -1,0 +1,9 @@
+# ~/.pgpass — libpq password file (chmod 600). One line per connection:
+#   hostname:port:database:username:password
+# psql and the `db` helper read the password from here automatically — never from
+# argv, never in shell history. Uncomment a line and fill its password field.
+#
+# This template is tracked; the active file (~/.pgpass) is NOT. install.sh copies
+# this into place (chmod 600) only if ~/.pgpass is absent — then add real passwords.
+# Targets using trust auth (e.g. a local orbstack Postgres) need no line here.
+#localhost:5432:my_local_db:admin:CHANGEME

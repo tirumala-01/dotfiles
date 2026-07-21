@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Local branch hygiene: list (default) or delete (-f) branches whose upstream is
+# gone — i.e. the remote/MR branch was merged and deleted. Safe by default: it
+# only deletes when you pass -f, and never touches the current branch.
+# Usage: gclean        → dry run, list what would be deleted
+#        gclean -f     → actually delete them (git branch -D)
+set -euo pipefail
+
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "gclean: not inside a git repo" >&2; exit 1; }
+
+force=0
+case "${1:-}" in -f|--force) force=1;; "") :;; *) echo "gclean: unknown arg '$1' (use -f)" >&2; exit 1;; esac
+
+git fetch --prune --quiet
+current=$(git symbolic-ref --quiet --short HEAD || true)
+gone=$(git for-each-ref --format '%(refname:short) %(upstream:track)' refs/heads \
+  | awk '$2=="[gone]"{print $1}' \
+  | { [ -n "$current" ] && grep -vxF "$current" || cat; } || true)
+
+if [ -z "$gone" ]; then
+  echo "gclean: nothing to prune."
+  exit 0
+fi
+
+if [ "$force" -eq 1 ]; then
+  echo "$gone" | xargs git branch -D
+  echo "gclean: deleted $(printf '%s\n' "$gone" | grep -c .) branch(es)."
+else
+  echo "Would delete (run 'gclean -f' to confirm):"
+  printf '%s\n' "$gone" | sed 's/^/  /'
+fi

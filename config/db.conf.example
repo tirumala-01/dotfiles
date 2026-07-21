@@ -1,0 +1,9 @@
+# DB targets for the `db` helper (~/bin/db). NON-SECRET — host/port/db/user only.
+# Passwords live in ~/.pgpass (chmod 600) and are looked up automatically by psql.
+# Format: name|host|port|dbname|user
+#
+# This template is tracked; the active file (~/.config/db.conf) is NOT.
+# install.sh copies this into place only if ~/.config/db.conf is absent.
+# The targets below are placeholders — replace them with your own.
+something|postgres.backend.orb.local|5432|dev|random
+anotherthing|localhost|5432|my_local_db|admin

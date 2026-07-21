@@ -1,0 +1,14 @@
+# Single source of truth for tmux project sessions (machine-specific, untracked).
+# Read by ~/.config/tmux/scripts/list-projects.sh, which feeds the M-s repos
+# palette and ts() in ~/.zshrc. "Home" is appended automatically.
+# Format: one "SessionName:/absolute/path" per line (~ ok) — swap these for
+# your own checkouts. Names key the icon map in scripts/palette-repos.sh
+# (repo_meta); unknown names fall back to a generic glyph, so renaming is safe.
+
+Workspace:~/Developer/workspace
+WS BE:~/Developer/workspace/backend-service
+WS FE:~/Developer/workspace/frontend-app
+Agent:~/Developer/ai-agent
+Infra:~/Developer/infra
+BE:~/Developer/backend
+FE:~/Developer/frontend

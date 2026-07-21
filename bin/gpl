@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Pull without the checkout dance.
+#   gpl            → git pull on the current branch (rebase + autostash via git config)
+#   gpl <branch>   → fast-forward local <branch> from origin WITHOUT switching to it;
+#                    creates the local branch if it doesn't exist yet. Refuses if the
+#                    branch has diverged (non-ff) — check it out and rebase instead.
+#   gpl -p         → fzf picker over the other local branches → fast-forward the pick
+set -euo pipefail
+
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "gpl: not inside a git repo" >&2; exit 1; }
+
+current=$(git symbolic-ref --quiet --short HEAD || true)
+
+target="${1:-}"
+if [ "$target" = "-p" ] || [ "$target" = "--pick" ]; then
+  command -v fzf >/dev/null 2>&1 || { echo "gpl: fzf required for the picker (or pass a branch name)" >&2; exit 1; }
+  target=$(
+    git for-each-ref --format='%(refname:short)' refs/heads \
+      | { [ -n "$current" ] && grep -vxF "$current" || cat; } \
+      | fzf --reverse --height=40% --header='fast-forward from origin'
+  ) || exit 0
+  [ -z "$target" ] && exit 0
+fi
+
+if [ -z "$target" ] || [ "$target" = "$current" ]; then
+  exec git pull
+fi
+
+exec git fetch origin "$target:$target"

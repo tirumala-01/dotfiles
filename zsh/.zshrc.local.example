@@ -1,0 +1,25 @@
+# Machine-specific zsh config — sourced at the end of ~/.zshrc if it exists.
+#
+# This template is tracked; the active file (~/.zshrc.local) is NOT. `install.sh`
+# copies this into place only if ~/.zshrc.local doesn't already exist, so a fresh
+# machine starts with NO project-specific config until you add it here.
+#
+# Put per-machine / per-project aliases, env vars, and functions below. The
+# examples are commented out — uncomment and edit, or write your own.
+
+# --- Project quick-cd aliases (one per repo you cd into often) ---
+# alias be='cd ~/Developer/backend'
+# alias fe='cd ~/Developer/frontend'
+
+# --- Project env ---
+# export NEO4J_HOME="$HOME/Developer/neo4j"
+
+# --- IaC helpers (needs tofu/terraform on PATH) ---
+# alias tpl="tofu plan"
+# alias tva="tofu validate"
+# alias tapp="tofu apply"
+# alias tfmt="tofu fmt -recursive ."
+# alias tfi="tofu init"
+
+# --- Remote sessions (fill in your own instance / profile) ---
+# alias aiserver="aws ssm start-session --target i-XXXXXXXXXXXXXXXXX --profile prod"

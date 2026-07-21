@@ -1,0 +1,5 @@
+{
+  "title": "Windows",
+  "grouped": true,
+  "command": "$HOME/.config/tmux/scripts/palette-window.sh"
+}

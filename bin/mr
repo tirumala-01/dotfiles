@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# GitLab MR helper for the current branch.
+# Usage: mr              → open this branch's MR in the browser; create it (--fill) if none exists
+#        mr create [...] → create the MR with --fill, open in browser (passes extra args to glab)
+#        mr <args...>    → passthrough to `glab mr <args...>` (e.g. `mr list`, `mr merge`)
+set -euo pipefail
+
+command -v glab >/dev/null 2>&1 || { echo "mr: glab not installed" >&2; exit 1; }
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "mr: not inside a git repo" >&2; exit 1; }
+
+case "${1:-}" in
+  "")
+    if glab mr view >/dev/null 2>&1; then
+      exec glab mr view --web
+    else
+      echo "mr: no MR for this branch yet — creating…" >&2
+      exec glab mr create --fill --web
+    fi
+    ;;
+  create)
+    shift
+    exec glab mr create --fill --web "$@"
+    ;;
+  *)
+    exec glab mr "$@"
+    ;;
+esac

@@ -1,0 +1,12 @@
+# macOS / shell cruft
+.DS_Store
+*.zwc
+
+# Active machine-local files — only the *.example templates are tracked.
+# (These normally live in $HOME, but ignore them here as a safety net.)
+zsh/.zshrc.local
+config/tmux/projects.local
+config/db.conf
+config/pgpass
+.pgpass
+RESYNC-SOP.md

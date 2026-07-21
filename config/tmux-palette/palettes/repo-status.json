@@ -1,0 +1,5 @@
+{
+  "title": "Repo Status",
+  "emptyText": "No projects found",
+  "command": "$HOME/.config/tmux/scripts/palette-repo-status.sh"
+}

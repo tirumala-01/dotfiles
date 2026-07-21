@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Secret-free psql. Connect to a named target; the password is read by libpq
+# from ~/.pgpass (chmod 600) — never on the command line, never in shell history.
+# Usage: db <target> [extra psql args...]    e.g.  db prod -c 'select now();'
+#        db --list
+# Targets: ~/.config/db.conf  (lines: name|host|port|dbname|user)
+set -euo pipefail
+
+CONF="${DB_CONF:-$HOME/.config/db.conf}"
+command -v psql >/dev/null 2>&1 || { echo "db: psql not found on PATH" >&2; exit 1; }
+
+rows() { grep -vE '^[[:space:]]*(#|$)' "$CONF" 2>/dev/null; }
+list() { rows | awk -F'|' '{printf "  %-14s %s@%s:%s/%s\n",$1,$5,$2,$3,$4}'; }
+
+case "${1:-}" in
+  -l|--list) echo "targets ($CONF):"; list; exit 0 ;;
+  "")        echo "Usage: db <target> [psql args...]   (db --list)" >&2; exit 1 ;;
+esac
+
+[ -f "$CONF" ] || { echo "db: no config at $CONF" >&2; exit 1; }
+
+target="$1"; shift
+row=$(rows | awk -F'|' -v t="$target" '$1==t{print; exit}')
+[ -n "$row" ] || { echo "db: unknown target '$target'. Known:" >&2; list >&2; exit 1; }
+
+IFS='|' read -r _ host port dbname user <<<"$row"
+exec psql -h "$host" -p "${port:-5432}" -U "$user" -d "$dbname" "$@"

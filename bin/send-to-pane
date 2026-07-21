@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# send-to-pane — reliably deliver a message to a tmux pane running a TUI.
+#
+# Types the message literally, waits for the TUI to process the input,
+# then submits Enter as a separate send-keys call. Combining text and
+# Enter in one call races the TUI's input handling and the Enter is
+# silently dropped.
+#
+# Usage:
+#   send-to-pane [-d SECONDS] [-n] <target> <message...>
+#
+#   -d SECONDS   Delay between typing and Enter (default: 0.5)
+#   -n           Type only, do not submit Enter
+#   <target>     Any tmux target: pane id (%3), session:window.pane,
+#                or a session/window name
+#   <message>    Remaining args, joined with spaces. Sent literally
+#                (-l), so key names like "Enter" or "C-c" in the text
+#                are typed as characters, not interpreted.
+#
+# Flags must precede <target>: option parsing stops at the first
+# non-flag arg (the target), so everything after it is message text.
+# This means a dash-leading message needs no protection ("send-to-pane
+# %3 --foo" types "--foo"), but a flag placed after the target ("...
+# %3 -n msg") is typed literally instead of taking effect.
+#
+# Exit codes:
+#   0  message delivered
+#   1  usage error
+#   2  target pane not found
+
+set -euo pipefail
+
+DELAY=0.5
+SUBMIT=1
+
+usage() {
+  sed -n '2,${/^#/!q; s/^# \{0,1\}//p;}' "$0"
+  exit 1
+}
+
+while getopts ":d:n" opt; do
+  case "$opt" in
+    d) DELAY="$OPTARG" ;;
+    n) SUBMIT=0 ;;
+    *) usage ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+[ $# -ge 2 ] || usage
+
+TARGET="$1"
+shift
+MESSAGE="$*"
+
+if ! tmux has-session 2>/dev/null || ! tmux display-message -p -t "$TARGET" '#{pane_id}' >/dev/null 2>&1; then
+  echo "send-to-pane: target pane not found: $TARGET" >&2
+  echo "Available panes:" >&2
+  tmux list-panes -a -F '  #{session_name}:#{window_index}.#{pane_index}  (#{pane_id})  #{pane_current_command}' 2>/dev/null >&2 || true
+  exit 2
+fi
+
+# Call 1: type the message literally.
+tmux send-keys -t "$TARGET" -l -- "$MESSAGE"
+
+if [ "$SUBMIT" -eq 1 ]; then
+  # Let the TUI render the pasted text before it will accept Enter.
+  sleep "$DELAY"
+  # Call 2: submit separately. Never combine with call 1.
+  tmux send-keys -t "$TARGET" Enter
+fi

@@ -1,0 +1,53 @@
+[
+  {
+    "icon": "󰊢",
+    "title": "Lazygit",
+    "category": "Tools",
+    "action": {
+      "popup": "lazygit"
+    }
+  },
+  {
+    "icon": "󰍉",
+    "title": "Peek Pane Output",
+    "description": "read any pane's scrollback without switching to it",
+    "category": "Panes",
+    "action": {
+      "palette": "peek"
+    }
+  },
+  {
+    "icon": "",
+    "title": "Where's It Bleeding",
+    "description": "jump to whichever pane is showing an error",
+    "category": "Panes",
+    "action": {
+      "palette": "pane-errors"
+    }
+  },
+  {
+    "icon": "",
+    "title": "Repo Status",
+    "description": "dirty/ahead/behind across all projects, colored dots",
+    "category": "Git",
+    "action": {
+      "palette": "repo-status"
+    }
+  },
+  {
+    "icon": "󰆏",
+    "title": "Copy Pane to Clipboard",
+    "category": "Panes",
+    "action": {
+      "shell": "$HOME/.config/tmux/scripts/capture-pane.sh visible"
+    }
+  },
+  {
+    "icon": "󰈙",
+    "title": "Tmux Cheatsheet",
+    "category": "Tools",
+    "action": {
+      "popup": "'$HOME/.config/tmux/scripts/cheatsheet.sh | LESS=-R less'"
+    }
+  }
+]

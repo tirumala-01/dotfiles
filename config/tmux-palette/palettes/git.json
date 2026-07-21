@@ -1,0 +1,5 @@
+{
+  "title": "Git",
+  "command": "$HOME/.config/tmux/scripts/palette-git.sh",
+  "emptyText": "No branches"
+}

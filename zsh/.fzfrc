@@ -1,0 +1,50 @@
+# ~/.fzfrc — loaded via FZF_DEFAULT_OPTS_FILE (fzf >= 0.48)
+# Raw options only. Comments and blank lines are allowed here.
+
+# --- colors ---
+--color=bg:#0a0a0a,bg+:#171717,gutter:#0a0a0a
+--color=fg:#a1a1a1,fg+:#fafafa:bold
+--color=hl:#f99c00,hl+:#ffd236:bold
+--color=query:#7ddce4,disabled:#525252
+--color=prompt:#54a2ff,pointer:#ff6568,marker:#7ebe63,spinner:#c678dd
+--color=info:#525252,separator:#262626,scrollbar:#525252
+--color=border:#262626,label:#90c5ff,header:#56b6c2
+--color=preview-bg:#0a0a0a,preview-fg:#a1a1a1,preview-scrollbar:#525252
+--color=preview-border:#453519,preview-label:#a8d89c
+--color=selected-bg:#262626,selected-fg:#d9a0e8,selected-hl:#e06c75
+
+
+# --- overall style & window ---
+--style=full              # default | minimal | full  (full = boxed components)
+# --height=80%              # use ~80% for adaptive height that shrinks to fit
+# --min-height=15
+--layout=reverse          # prompt on top, list grows downward
+# --margin=1                # gap between the fzf window and terminal edge
+# --padding=1               # gap inside the border
+--cycle                   # wrap around when scrolling past the ends
+
+# --- borders & labels (each takes a style + can be colored separately) ---
+--border=none          # rounded | sharp | bold | double | block | none
+--input-border=rounded    # box around the prompt line   (style=full)
+--list-border=rounded     # box around the results        (style=full)
+--preview-border=rounded
+
+# --- prompt / pointer / marker glyphs ---
+--prompt='  '            # nerd-font glyph; fall back to '> ' without one
+--pointer='▶'
+--marker='✓'
+--ellipsis='…'
+#--separator='─'           # or --no-separator
+--scrollbar='│'           # or --no-scrollbar
+
+# --- info, header, behaviour ---
+--info=inline-right       # default | right | inline | inline-right | hidden
+--header-first            # render header above the prompt
+--highlight-line          # paint the whole current row, not just the text
+# --gap=1                   # blank line between entries (great with previews)
+--ghost='type to filter'  # placeholder shown in an empty query
+--wrap                    # wrap long lines instead of truncating
+--tabstop=4
+
+# --- preview window ---
+# --preview-window='right,55%,border-rounded,wrap,<70(down,40%,border-top)'
