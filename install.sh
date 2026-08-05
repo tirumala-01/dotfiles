@@ -5,7 +5,7 @@
 #
 # What it does:
 #   1. Installs Homebrew (if missing) and the Brewfile packages.
-#   2. Symlinks the tracked configs into $HOME (backing up anything in the way).
+#   2. Copies the tracked configs into $HOME (backing up anything in the way).
 #   3. Creates machine-local files from the *.example templates (never overwrites).
 #   4. Installs TPM and the tmux plugins.
 # zsh4humans bootstraps itself on the first interactive zsh start (it fetches z4h
@@ -43,40 +43,51 @@ if command -v fnm >/dev/null 2>&1; then
   fnm default 22.16.0 || true
 fi
 
-# --- 2. Symlink configs ----------------------------------------------------
-link() {
+# --- 2. Copy configs ---------------------------------------------------------
+# Copies (not symlinks): the installed files are plain, independent of this
+# repo's location, and free to drift — re-run install.sh to refresh them.
+copy() {
   local src="$1" dest="$2"
   if [[ -L "$dest" ]]; then
-    if [[ "$(readlink "$dest")" == "$src" ]]; then
+    rm "$dest"    # leftover from an older symlink-based install
+    printf '    unlink %s\n' "$dest"
+  elif [[ -e "$dest" ]]; then
+    if diff -rq "$src" "$dest" >/dev/null 2>&1; then
       printf '    ok    %s\n' "$dest"; return
     fi
-    rm "$dest"
-  elif [[ -e "$dest" ]]; then
     local backup
     backup="$dest.bak.$(date +%Y%m%d%H%M%S)"
     mv "$dest" "$backup"
     printf '    moved %s -> %s\n' "$dest" "$backup"
   fi
   mkdir -p "$(dirname "$dest")"
-  ln -s "$src" "$dest"
-  printf '    link  %s -> %s\n' "$dest" "$src"
+  cp -Rp "$src" "$dest"
+  printf '    copy  %s -> %s\n' "$src" "$dest"
 }
 
-info "Linking configs…"
-link "$DOTFILES_DIR/zsh/.zshenv"      "$HOME/.zshenv"
-link "$DOTFILES_DIR/zsh/.zshrc"       "$HOME/.zshrc"
-link "$DOTFILES_DIR/zsh/.p10k.zsh"    "$HOME/.p10k.zsh"
-link "$DOTFILES_DIR/zsh/.fzfrc"       "$HOME/.fzfrc"
+info "Copying configs…"
+copy "$DOTFILES_DIR/zsh/.zshenv"      "$HOME/.zshenv"
+copy "$DOTFILES_DIR/zsh/.zshrc"       "$HOME/.zshrc"
+copy "$DOTFILES_DIR/zsh/.p10k.zsh"    "$HOME/.p10k.zsh"
+copy "$DOTFILES_DIR/zsh/.fzfrc"       "$HOME/.fzfrc"
 # tmux is XDG-based: tmux 3.1+ reads ~/.config/tmux/tmux.conf natively.
-link "$DOTFILES_DIR/config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
-link "$DOTFILES_DIR/config/tmux/scripts"   "$HOME/.config/tmux/scripts"
+copy "$DOTFILES_DIR/config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
+copy "$DOTFILES_DIR/config/tmux/scripts"   "$HOME/.config/tmux/scripts"
+# tmux-annotations — vendored plugin (not via TPM), run-shell'd from tmux.conf.
+# Its data lives in ~/.local/share/tmux-annotations, untouched by an install.
+copy "$DOTFILES_DIR/config/tmux/annotations" "$HOME/.config/tmux/annotations"
 
-link "$DOTFILES_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+copy "$DOTFILES_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+# Skills are copied one-by-one, not as a whole skills/ dir, so that skills which
+# exist only on the live machine survive an install.
+copy "$DOTFILES_DIR/claude/skills/map-unknowns" "$HOME/.claude/skills/map-unknowns"
+copy "$DOTFILES_DIR/claude/skills/prd"          "$HOME/.claude/skills/prd"
+copy "$DOTFILES_DIR/claude/skills/pane"         "$HOME/.claude/skills/pane"
 
 # ~/bin helper scripts (db, gclean, gco, gpl, mr, send-to-pane). On PATH via .zshrc.
-link "$DOTFILES_DIR/bin"                 "$HOME/bin"
+copy "$DOTFILES_DIR/bin"                 "$HOME/bin"
 # tmux-palette config — survives the plugin's own `prefix + U` updates.
-link "$DOTFILES_DIR/config/tmux-palette" "$HOME/.config/tmux-palette"
+copy "$DOTFILES_DIR/config/tmux-palette" "$HOME/.config/tmux-palette"
 
 # --- 3. Machine-local files (never overwrite) ------------------------------
 info "Seeding machine-local files (edit these per machine)…"

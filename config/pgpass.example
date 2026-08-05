@@ -7,3 +7,5 @@
 # this into place (chmod 600) only if ~/.pgpass is absent — then add real passwords.
 # Targets using trust auth (e.g. a local orbstack Postgres) need no line here.
 #localhost:5432:my_local_db:admin:CHANGEME
+#mydb.CHANGEME.us-east-1.rds.amazonaws.com:5432:my_stage_db:postgres:CHANGEME
+#mydb.CHANGEME.us-east-1.rds.amazonaws.com:5432:my_prod_db:postgres:CHANGEME

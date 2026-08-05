@@ -22,7 +22,10 @@
 #             current window (pane titles like "server" often live elsewhere)
 #
 # Title/command matching is case-insensitive partial (substring/regex) and
-# works on multi-word titles. Flags may appear in any order.
+# works on multi-word titles. Ties are broken by specificity: exact title, then
+# a match anchored at the title's start, then a hit anywhere — so `be` finds
+# "be (fastapi)" rather than some pane with "…-BE-4" in its title. Flags may
+# appear in any order.
 #
 # Examples:
 #   capture-pane-by-title.sh server              # stdout, visible
@@ -67,17 +70,32 @@ if [ -z "$title" ]; then
   exit 1
 fi
 
-# Find pane by title. Match the FULL title (not just its first word) and use
-# tolower() for portable case-insensitivity — BSD awk (macOS default) ignores
-# IGNORECASE, so the old version was effectively case-sensitive and could only
-# match single-word titles.
-target=$(tmux list-panes $scope -F '#{pane_id}|#{pane_title}' \
-  | awk -F'|' -v t="$title" 'tolower($2) ~ tolower(t) {print $1; exit}')
+# Match the FULL title (not just its first word) and use tolower() for portable
+# case-insensitivity — BSD awk (macOS default) ignores IGNORECASE, so an earlier
+# version was effectively case-sensitive and could only match single-word titles.
+#
+# Candidates are RANKED rather than first-hit-wins: plain substring order handed
+# `be` a pane titled "Investigate Sentry issue PROJECT-BE-4" instead of
+# the dev server's "be (fastapi)". Exact title beats a match anchored at the
+# start of the title, which beats a substring/regex hit anywhere.
+match_pane() {
+  tmux list-panes $scope -F "#{pane_id}|$1" \
+    | awk -F'|' -v t="$title" '
+        BEGIN { lt = tolower(t) }
+        {
+          lc = tolower($2)
+          if (lc == lt)                    { print "1|" $1; next }
+          if (lc ~ "^" lt "([^a-z0-9]|$)") { print "2|" $1; next }
+          if (lc ~ lt)                     { print "3|" $1 }
+        }' \
+    | sort -s -t'|' -k1,1n | head -1 | cut -d'|' -f2
+}
+
+target=$(match_pane '#{pane_title}')
 
 # Fallback: match against current command if title didn't match
 if [ -z "$target" ]; then
-  target=$(tmux list-panes $scope -F '#{pane_id}|#{pane_current_command}' \
-    | awk -F'|' -v t="$title" 'tolower($2) ~ tolower(t) {print $1; exit}')
+  target=$(match_pane '#{pane_current_command}')
 fi
 
 if [ -z "$target" ]; then

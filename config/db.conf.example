@@ -5,5 +5,6 @@
 # This template is tracked; the active file (~/.config/db.conf) is NOT.
 # install.sh copies this into place only if ~/.config/db.conf is absent.
 # The targets below are placeholders — replace them with your own.
-something|postgres.backend.orb.local|5432|dev|random
-anotherthing|localhost|5432|my_local_db|admin
+local|localhost|5432|my_local_db|admin
+stage|mydb.CHANGEME.us-east-1.rds.amazonaws.com|5432|my_stage_db|postgres
+prod|mydb.CHANGEME.us-east-1.rds.amazonaws.com|5432|my_prod_db|postgres

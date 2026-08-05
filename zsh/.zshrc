@@ -193,8 +193,8 @@ ts() {
 # ----------------------------
 alias openshell="code $HOME/.zshrc"
 alias cls='clear'
-alias ll="eza -alh"
-alias ls="eza"
+# alias ll="eza -alh"
+# alias ls="eza"
 alias lt="eza --tree --level=2"
 alias tree='tree -a -I .git'
 

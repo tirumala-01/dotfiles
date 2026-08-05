@@ -12,9 +12,9 @@ git clone <this-repo-url> ~/dotfiles
 
 ```
 dotfiles/
-├── install.sh                     # idempotent bootstrap (brew → bun → fnm → symlink → tpm)
+├── install.sh                     # idempotent bootstrap (brew → bun → fnm → copy configs → tpm)
 ├── Brewfile                       # Homebrew deps for the shell/tmux toolchain
-├── bin/                           # PATH helpers (→ ~/bin): db, gclean, gco, mr
+├── bin/                           # PATH helpers (→ ~/bin): db, gclean, gco, gpl, mr, send-to-pane
 ├── zsh/
 │   ├── .zshenv                    # zsh4humans bootstrap entry point
 │   ├── .zshrc                     # portable shell config (z4h, PATH, fnm, bun, aliases, ts/h/md)
@@ -25,12 +25,17 @@ dotfiles/
 │   ├── tmux/                      # → ~/.config/tmux (XDG; tmux 3.1+ reads it natively)
 │   │   ├── tmux.conf              # prefix C-a, amber theme, browser-like M-keys, TPM plugin list
 │   │   ├── projects.local.example # machine-specific tmux session list template
-│   │   └── scripts/               # capture-pane, palettes (repos/git/window/…), cheatsheet …
+│   │   ├── scripts/               # capture-pane, palettes (repos/git/window/…), cheatsheet …
+│   │   └── annotations/           # tmux-annotations plugin, vendored (not via TPM)
 │   ├── tmux-palette/              # tmux-palette theme + command palettes (→ ~/.config/tmux-palette)
 │   ├── db.conf.example           # `db` helper targets template (→ ~/.config/db.conf)
 │   └── pgpass.example             # libpq password-file template (→ ~/.pgpass)
 └── claude/
-    └── CLAUDE.md                  # Claude Code global instructions (→ ~/.claude/CLAUDE.md)
+    ├── CLAUDE.md                  # Claude Code global instructions (→ ~/.claude/CLAUDE.md)
+    └── skills/                    # Claude Code skills, copied per-skill (→ ~/.claude/skills/<name>)
+        ├── map-unknowns/          # four-quadrant unknowns map before starting unfamiliar work
+        ├── prd/                   # code-grounded interview → PRD/spec markdown
+        └── pane/                  # send input to tmux panes running TUIs (needs bin/send-to-pane)
 ```
 
 The shell uses [zsh4humans](https://github.com/romkatv/zsh4humans); tmux uses
@@ -45,11 +50,17 @@ so this repo stays small and never goes stale against upstream.
 1. **Homebrew** — installs it if missing, then `brew bundle` from the `Brewfile`.
 2. **bun + Node** — installs `bun` via its official installer (the tmux-palette
    plugin needs it at runtime) and Node `v22.16.0` via `fnm` (the repos' `.nvmrc` pin).
-3. **Symlinks** — `~/.zshrc`, `~/.zshenv`, `~/.p10k.zsh`, `~/.fzfrc`,
-   `~/.config/tmux/tmux.conf`, `~/.config/tmux/scripts`, `~/bin`,
-   `~/.config/tmux-palette`, and `~/.claude/CLAUDE.md`
-   point back into this repo. Anything already there is moved aside to
-   `*.bak.<timestamp>` first.
+3. **Copies** — `~/.zshrc`, `~/.zshenv`, `~/.p10k.zsh`, `~/.fzfrc`,
+   `~/.config/tmux/tmux.conf`, `~/.config/tmux/scripts`,
+   `~/.config/tmux/annotations`, `~/bin`,
+   `~/.config/tmux-palette`, `~/.claude/CLAUDE.md`, and each skill under
+   `~/.claude/skills/` are copied from this repo as plain files (no symlinks —
+   the installed configs are independent of the repo and free to drift; re-run
+   `install.sh` to refresh). A target that already matches is left alone;
+   anything different is moved aside to `*.bak.<timestamp>` first, and leftover
+   symlinks from an older install are replaced. Skills are copied individually
+   rather than as one `skills/` directory, so skills that exist only on the
+   live machine are left alone.
 4. **Machine-local files** — copies the `*.example` templates to `~/.zshrc.local`,
    `~/.config/tmux/projects.local`, `~/.config/db.conf`, and `~/.pgpass` (chmod 600)
    only if they don't already exist (never clobbers).
@@ -83,6 +94,20 @@ else is JSON in `config/tmux-palette/` (→ `~/.config/tmux-palette`, which surv
 
 Prefix is **`C-a`**. The fzf pickers on `M-s` (sessions) and `M-e` (windows)
 highlight the attached session / current window in amber.
+
+## tmux annotations (vendored)
+
+`config/tmux/annotations/` vendors the tmux-annotations plugin (not via TPM;
+`tmux.conf` `run-shell`s it directly). Leave notes on copy-mode selections and
+collect them as markdown — useful for handing context to agents. Annotation data
+lives in `~/.local/share/tmux-annotations`, outside this repo.
+
+| Key | Action |
+|-----|--------|
+| copy-mode `i` | annotate the current selection |
+| `prefix + a` | toggle the annotations overlay (or click the ✎ status segment) |
+| `prefix + A` | copy all annotations as markdown & clear |
+| `M-i` | annotate the last-copied buffer (mouse flow: drag-select, then `M-i`) |
 
 ## Machine-specific config (not portable by design)
 

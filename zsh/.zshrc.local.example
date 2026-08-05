@@ -14,6 +14,15 @@
 # --- Project env ---
 # export NEO4J_HOME="$HOME/Developer/neo4j"
 
+# --- Backend test helper (docker compose) ---
+# bt() {
+#   if [ -z "$1" ]; then
+#     echo "Usage: bt <test_file_path>[::TestClass.test_method]"
+#     return 1
+#   fi
+#   APP_SETTINGS=app.config.TestingConfig docker compose run --rm web pytest "$1" -p no:warnings --capture=tee-sys
+# }
+
 # --- IaC helpers (needs tofu/terraform on PATH) ---
 # alias tpl="tofu plan"
 # alias tva="tofu validate"
